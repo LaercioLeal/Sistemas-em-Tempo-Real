@@ -23,7 +23,7 @@
 #define READ_CHUNK       I2S_DMA_FRAMES                /* amostras de 32 bits por leitura */
 #define I2S_READ_TIMEOUT_MS 100                        /* 256 amostras = 16 ms; folga p/ erro */
  
-
+ 
 void i2s_mic_init(void);
  
 /* Le 'len' amostras do microfone; cada amostra (ja decimada) passa pelo FIR e a saida

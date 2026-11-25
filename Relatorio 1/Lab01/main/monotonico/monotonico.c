@@ -139,7 +139,7 @@ static void rm_sinalizar_proxima(void)
 }
  
 void monotonico_despachar(void)
-{
+{   
     for (;;) {
         rm_tarefa_t *t = rm_obter_proxima();
  
@@ -296,8 +296,10 @@ void tarefa_identifica_nota(void)
 
 void tarefa_impressao(void)
 {
+    printf("impressao\n");
     if (!flag_nota_ready)
     {
+        printf("sem nota\n");
         return;
     }
 
@@ -310,7 +312,7 @@ void tarefa_impressao(void)
     {
         imprime_evento(flag_evento_pendente, energia, freq_dominante, nota_atual);
     }
-
+    printf("fim impressao\n");
     /* [ALTERAÇÃO] Sempre limpa: a impressão roda no mesmo quadro da detecção,
      * então o evento não precisa ficar guardado para o próximo bloco. */
     flag_evento_pendente = false;

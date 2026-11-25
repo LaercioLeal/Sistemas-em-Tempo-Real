@@ -5,12 +5,12 @@
 #include "monotonico.h"
 #include "bffPingPong.h"
 
-#define TIPO_ESCALONAMENTO 1 // 0 = Executivo cíclico; 1 = Monotonico
-
 extern volatile bool flag_exec_ciclico;
 
 void app_main(void)
 {
+    int TIPO_ESCALONAMENTO = 1; // 0 = Executivo cíclico; 1 = Monotonico
+
     esp_task_wdt_deinit();
     Buffer_init();
     fir_init();
@@ -18,6 +18,7 @@ void app_main(void)
 
     // Utilizando Executivo Cíclico
     if(TIPO_ESCALONAMENTO == 0){
+        printf("INICIANDO COM EXECUTIVO CÍCLICO");
         uint32_t quadro = 0;
 
         exec_ciclico_executar_quadro(quadro); 
@@ -54,6 +55,7 @@ void app_main(void)
     }
     // Utilizando Taxa Monotonica
     else if(TIPO_ESCALONAMENTO == 1){
+        printf("INICIANDO COM TAXA MONOTONICA.\n");
         monotonico_init();
         monotonico_despachar();
     }
