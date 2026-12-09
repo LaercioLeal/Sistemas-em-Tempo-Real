@@ -10,7 +10,7 @@
 
 #include "esp_adc/adc_oneshot.h"
 
-#define PINO_BOTAO          GPIO_NUM_0
+#define PINO_BOTAO          GPIO_NUM_4
 #define CANAL_ADC           ADC_CHANNEL_6        /* GPIO34 no ESP32 */
 #define UNIDADE_ADC         ADC_UNIT_1
 

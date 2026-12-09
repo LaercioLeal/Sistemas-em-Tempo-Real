@@ -31,5 +31,7 @@
     "--background-index",
     "--query-driver=**",
     "--compile-commands-dir=c:\\Users\\Lala\\Desktop\\Tempo Real\\Relatorio_2\\Lab7\\build"
-  ]
+  ],
+  "idf.flashType": "UART",
+  "idf.port": "COM10"
 }

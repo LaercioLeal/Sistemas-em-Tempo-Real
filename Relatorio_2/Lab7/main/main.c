@@ -7,8 +7,8 @@
 #include "driver/gpio.h"
 #include "esp_log.h"
 
-#define BUTTON_GPIO        GPIO_NUM_0
-#define LED_GPIO           GPIO_NUM_2
+#define BUTTON_GPIO        GPIO_NUM_5
+#define LED_GPIO           GPIO_NUM_4
 
 #define DEBOUNCE_TIME_MS   200    
 #define TASK_STACK_SIZE    2048

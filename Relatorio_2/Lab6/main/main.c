@@ -14,7 +14,7 @@
 /* ---------------- Configurações ---------------- */
 #define ADC_UNIT_USED       ADC_UNIT_1
 #define ADC_CHANNEL_USED    ADC_CHANNEL_6        /* GPIO34 no ESP32 */
-#define LED_GPIO            GPIO_NUM_2
+#define LED_GPIO            GPIO_NUM_4
 #define LIMIAR_ADC          2048                 
 
 #define PERIODO_TASK1_S     3
