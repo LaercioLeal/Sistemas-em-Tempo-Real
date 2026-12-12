@@ -26,10 +26,9 @@
  
 void i2s_mic_init(void);
  
-/* Le 'len' amostras do microfone; cada amostra (ja decimada) passa pelo FIR e a saida
- * filtrada e enviada ao buffer ping-pong (Buffer_push). Nao ha buffer intermediario de
- * amostras brutas alem do pedaco de DMA lido (READ_CHUNK).
- * Retorna o numero de amostras filtradas enviadas ao ping-pong (len se tudo OK). */
+/* Le um bloco de amostras do microfone, convertidas e decimadas, para o buffer
+ * fornecido. O chamador aplica o FIR e envia a saida ao ping-pong. Retorna o
+ * numero de amostras lidas (BLOCK_SIZE se tudo OK). */
 size_t mic_read_filter_push(int * buffer);
 
 #endif

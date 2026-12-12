@@ -33,14 +33,12 @@ void i2s_mic_init(void)
     ESP_ERROR_CHECK(i2s_channel_enable(rx_chan));
 }
 
-/* Fluxo (README, sec. 4), para cada amostra lida:
- *     amostra (24 bits -> 16 bits, decimada por media)
- *         -> fir_process_sample()      (estado do FIR continuo entre chamadas)
- *         -> Buffer_push()             (ping-pong so recebe amostra filtrada)
+/* Converte o fluxo I2S (24 bits -> 16 bits, com decimacao por media) para o
+ * buffer de entrada. O FIR e o envio ao ping-pong sao executados pela tarefa FIR.
  *
- * Retorna o numero de amostras enviadas ao ping-pong. Em caso de erro de leitura
- * retorna o que ja foi enviado (< I2S_BUFFER_SIZE); o ping-pong continua consistente, pois cada
- * buffer e sempre preenchido com BUFFERLENGTH amostras filtradas. */
+ * Retorna o numero de amostras lidas. Em caso de erro de leitura
+ * retorna o que ja foi lido (< I2S_BUFFER_SIZE), para que o chamador descarte
+ * o bloco incompleto sem sinalizar a tarefa FIR. */
 size_t mic_read_filter_push(int *buffer)
 {
     static int32_t raw[READ_CHUNK];

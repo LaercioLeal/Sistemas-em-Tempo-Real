@@ -94,7 +94,11 @@ void calcular_fft_e_frequencia(int *data, float *freq_dominante)
      * bin_min = ceil(80/15,625)  = 6  (93,75 Hz)  -> também ignora DC
      * bin_max = floor(1200/15,625) = 76 (1187,5 Hz), inclusivo */
     const int bin_min = (int)ceilf((float)FFT_FMIN_HZ * BLOCK_SIZE / AUDIO_FS_HZ);
-    const int bin_max = (int)floorf((float)FFT_FMAX_HZ * BLOCK_SIZE / AUDIO_FS_HZ);
+    const int bin_max_configured =
+        (int)floorf((float)FFT_FMAX_HZ * BLOCK_SIZE / AUDIO_FS_HZ);
+    const int bin_max = bin_max_configured < (int)(BLOCK_SIZE / 2)
+                            ? bin_max_configured
+                            : (int)(BLOCK_SIZE / 2);
 
     for (int i = bin_min; i <= bin_max; i++)   /* [ALTERAÇÃO] <= para incluir bin_max */
     {
