@@ -37,7 +37,7 @@ enum
     PRIORITY_I2S = 6,      /* Mantém a aquisição responsiva quando há dados I2S. */
     PRIORITY_FIR = 5,      /* Filtra o bloco antes das tarefas consumidoras. */
     PRIORITY_PROCESS = 4,  /* FFT e energia executam em paralelo. */
-    PRIORITY_RESULT = 3,   /* Detecta evento e identifica a nota. */
+    PRIORITY_RESULT = 3,   /* Identifica a nota. */
     PRIORITY_PRINT = 2,    /* Imprime somente após os dois resultados. */
 };
 
@@ -53,6 +53,7 @@ static int input_buffer[BLOCK_SIZE];  /* Amostras I2S aguardando filtragem. */
 static int *frame_buffer;             /* Quadro filtrado atualmente em análise. */
 static float dominant_frequency;      /* Resultado compartilhado da FFT. */
 static float frame_energy;            /* Resultado compartilhado do cálculo de energia. */
+static float detected_event_energy;   /* Energia do evento mais recente detectado. */
 static NotaInfo current_note;         /* Nota identificada para o quadro atual. */
 
 /* Mantém coerentes os resultados enquanto são atualizados e copiados para impressão. */
@@ -63,7 +64,6 @@ static TaskHandle_t i2s_task_handle;
 static TaskHandle_t fir_task_handle;
 static TaskHandle_t fft_task_handle;
 static TaskHandle_t energy_task_handle;
-static TaskHandle_t event_task_handle;
 static TaskHandle_t note_task_handle;
 static TaskHandle_t print_task_handle;
 
@@ -161,7 +161,7 @@ static void task_fft(void *arg)
     }
 }
 
-/* Calcula a energia do mesmo quadro em paralelo à FFT e libera o detector. */
+/* Calcula a energia e detecta o evento no mesmo quadro antes de liberar o FIR. */
 static void task_energy(void *arg)
 {
     (void)arg;
@@ -170,34 +170,21 @@ static void task_energy(void *arg)
     {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         const float energy = calcula_energia(frame_buffer, BLOCK_SIZE);
+        const bool event_detected = detecta_evento(energy);
+        ++block_count;
 
         portENTER_CRITICAL(&results_mux);
         frame_energy = energy;
+        if (event_detected)
+        {
+            detected_event_energy = energy;
+        }
         portEXIT_CRITICAL(&results_mux);
 
-        xTaskNotifyGive(event_task_handle);
-        xTaskNotify(fir_task_handle, FIR_ENERGY_DONE, eSetBits);
-    }
-}
-
-/* Avalia o limiar e o intervalo de bloqueio; sinaliza a impressão se o quadro
- * terminou e inclui um bit adicional quando um evento foi detectado. */
-static void task_event(void *arg)
-{
-    (void)arg;
-
-    for (;;)
-    {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        portENTER_CRITICAL(&results_mux);
-        const float energy = frame_energy;
-        portEXIT_CRITICAL(&results_mux);
-
-        const bool event_detected = detecta_evento(energy);
-        ++block_count;
         const uint32_t notification =
             PRINT_EVENT_READY | (event_detected ? PRINT_EVENT_DETECTED : 0);
         xTaskNotify(print_task_handle, notification, eSetBits);
+        xTaskNotify(fir_task_handle, FIR_ENERGY_DONE, eSetBits);
     }
 }
 
@@ -240,7 +227,9 @@ static void task_print(void *arg)
             (print_pending_notifications & PRINT_EVENT_DETECTED) != 0;
 
         portENTER_CRITICAL(&results_mux);
-        const float energy = frame_energy;
+        const float energy = notification_event_detected
+                                 ? detected_event_energy
+                                 : frame_energy;
         const float frequency = dominant_frequency;
         const NotaInfo note = current_note;
         portEXIT_CRITICAL(&results_mux);
@@ -266,7 +255,6 @@ esp_err_t tasks_cfg_start(void)
     /* A ordem garante que cada tarefa notificadora tenha seu destino criado. */
     const struct task_config tasks[] = {
         {task_print, "result_print", STACK_PRINT_BYTES, PRIORITY_PRINT, &print_task_handle},
-        {task_event, "event_detect", STACK_RESULT_BYTES, PRIORITY_RESULT, &event_task_handle},
         {task_note, "note_identify", STACK_RESULT_BYTES, PRIORITY_RESULT, &note_task_handle},
         {task_energy, "energy_calc", STACK_ENERGY_BYTES, PRIORITY_PROCESS, &energy_task_handle},
         {task_fft, "fft", STACK_FFT_BYTES, PRIORITY_PROCESS, &fft_task_handle},
